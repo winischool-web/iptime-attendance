@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<div class="card" style="max-width:360px;margin:60px auto">
+<h2>로그인</h2>{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form method="post"><p><input name="emp_no" placeholder="사번" required></p>
+<p><input name="password" type="password" placeholder="비밀번호" required></p><button>로그인</button></form>
+<p class="muted">휴대폰 등록은 회사 Wi-Fi에 연결한 뒤 <a href="/register">등록 페이지</a>에서 합니다.</p>
+</div>{% endblock %}

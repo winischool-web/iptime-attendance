@@ -1,0 +1,13 @@
+[Unit]
+Description=출퇴근 자동 기록 - 관리 웹
+After=network-online.target mariadb.service
+
+[Service]
+User=attendance
+WorkingDirectory=/opt/iptime-attendance
+ExecStart=/opt/iptime-attendance/.venv/bin/uvicorn app.web:app --host 0.0.0.0 --port 8000 --no-proxy-headers
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

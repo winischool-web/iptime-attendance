@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}개인정보 수집·이용 동의{% endblock %}{% block body %}
+<div class="card" style="max-width:640px;margin:20px auto">
+<h2>개인정보 수집·이용 동의 ({{ consent_version }})</h2>
+<p>{{ emp.name }}님, {{ company }}는 출퇴근·외출 시각을 자동으로 기록하기 위해 아래 정보를 수집합니다.</p>
+<table>
+<tr><th>수집 목적</th><td>출퇴근·외출·외근 시각 자동 기록 보조</td></tr>
+<tr><th>수집 항목</th><td>휴대폰 Wi-Fi MAC 주소, 기기 별칭, 사내 Wi-Fi 접속·해제 시각</td></tr>
+<tr><th>보유 기간</th><td>원본 접속 기록 {{ retention_days }}일, 판정된 근태 기록은 근로기준법상 보존 기간(3년)</td></tr>
+<tr><th>수집하지 않는 것</th><td>회사 밖 위치, 통화·문자·앱·방문 사이트 등 휴대폰의 어떤 내용도 수집하지 않습니다</td></tr>
+<tr><th>거부권</th><td>동의하지 않을 수 있으며, 이 경우 지문기로 출퇴근을 기록하고 <b>어떤 불이익도 없습니다</b>. 동의 후에도 '내 정보'에서 언제든 철회할 수 있습니다.</td></tr>
+</table>
+{% if not mac %}
+<p class="err">이 휴대폰의 MAC 주소를 찾지 못했습니다. 회사 Wi-Fi에 연결되어 있는지 확인한 뒤 다시 시도해 주세요.</p>
+{% else %}
+<form method="post" action="/register/confirm">
+<input type="hidden" name="emp_no" value="{{ emp.emp_no }}"><input type="hidden" name="code" value="{{ code }}">
+<input type="hidden" name="mac" value="{{ mac }}">
+<p>등록할 기기: <b>{{ mac }}</b>{% if random_mac %} <span class="badge">비공개(랜덤) 주소</span>{% endif %}</p>
+{% if random_mac %}<p class="warn">아이폰은 설정 &gt; Wi-Fi &gt; 회사 Wi-Fi (i) &gt; 비공개 Wi-Fi 주소를 <b>고정</b>으로 해 두세요. '순환'이면 주소가 바뀌어 다시 등록해야 합니다.</p>{% endif %}
+<p><input name="label" value="휴대폰" maxlength="64"> 기기 별칭</p>
+<p><label><input type="checkbox" name="agree_collect" value="1"> 위 목적으로 개인정보를 수집·이용하는 데 동의합니다.</label></p>
+<p><label><input type="checkbox" name="agree_items" value="1"> 수집 항목과 보유 기간을 확인했습니다.</label></p>
+{% if not emp.password_hash %}<p><input name="password" type="password" placeholder="(선택) 내 기록 조회용 비밀번호" minlength="8"></p>{% endif %}
+<button>제출</button>
+<p class="muted">두 항목 모두 체크하지 않고 제출하면 '동의하지 않음'으로 처리됩니다.</p>
+</form>{% endif %}
+</div>{% endblock %}

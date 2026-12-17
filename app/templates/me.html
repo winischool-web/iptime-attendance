@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}내 정보{% endblock %}{% block body %}
+<div class="card"><h2>등록된 기기</h2>
+<table><tr><th>별칭</th><th>MAC</th><th>등록일</th><th>마지막으로 보인 시각</th><th>상태</th></tr>
+{% for d in devices %}<tr><td>{{ d.label }}</td><td>{{ d.mac }}</td><td>{{ d.registered_at.date() }}</td>
+<td>{{ d.last_seen_at or '' }}</td><td>{{ '수집 중' if d.active else '중지' }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">등록된 기기가 없습니다.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>동의 이력</h2>
+<table><tr><th>버전</th><th>동의</th><th>철회</th></tr>
+{% for c in consents %}<tr><td>{{ c.consent_version }}</td><td>{{ c.agreed_at }}</td><td>{{ c.revoked_at or '' }}</td></tr>{% endfor %}</table>
+{% if consents and not consents[0].revoked_at %}
+<form method="post" action="/me/revoke" onsubmit="return confirm('동의를 철회하면 지금부터 휴대폰 접속 기록을 수집하지 않습니다. 계속할까요?')">
+<p><button>동의 철회</button></p></form>{% endif %}</div>
+{% endblock %}

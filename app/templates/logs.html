@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}접속 로그{% endblock %}{% block body %}
+{% if present %}<div class="card"><h2>지금 사내 Wi-Fi에 접속 중 ({{ present|length }}명)</h2>
+{% for e, d in present %}<span class="badge" title="{{ d.mac }} 마지막 {{ d.last_seen_at }}">{{ e.name }}</span> {% endfor %}</div>{% endif %}
+<div class="card"><h2>접속 로그</h2>
+<form method="get"><input type="date" name="day" value="{{ day }}">
+{% if emps %}<select name="emp_id"><option value="">전체 직원</option>{% for e in emps %}<option value="{{ e.id }}" {% if emp_id==e.id %}selected{% endif %}>{{ e.name }}</option>{% endfor %}</select>
+<label><input type="checkbox" name="show_unregistered" value="1" {% if show_unregistered %}checked{% endif %}> 미등록 기기 포함</label>{% endif %}
+<button>보기</button></form>
+<p class="muted">공유기 관리자 페이지에 들어가지 않고 수집된 기록을 보는 화면입니다. 미등록 기기는 MAC을 해시로만 저장하며 보존 기간이 지나면 지웁니다.</p>
+<table><tr><th>시각</th><th>구분</th><th>직원</th><th>기기</th><th>MAC</th><th>IP</th></tr>
+{% for ev, d, e in rows %}<tr><td>{{ ev.occurred_at.strftime('%H:%M:%S') }}</td>
+<td>{{ {'dhcp':'DHCP 할당','join':'접속','leave':'해제'}[ev.event] }}</td>
+<td>{{ e.name if e else '' }}</td><td>{{ d.label if d else '미등록' }}</td><td class="muted">{{ ev.mac }}</td><td>{{ ev.ip }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">기록이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

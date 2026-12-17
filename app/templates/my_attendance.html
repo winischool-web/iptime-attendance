@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}내 근태{% endblock %}{% block body %}
+<div class="card"><h2>{{ day.strftime('%Y년 %m월') }} 내 근태</h2>
+<form method="get"><input type="date" name="day" value="{{ day }}"><button>다른 달</button></form>
+<table><tr><th>날짜</th><th>출근</th><th>퇴근</th><th>상태</th><th>확인 필요</th></tr>
+{% for a in rows %}<tr><td>{{ a.work_date }}</td><td>{{ a.check_in|hm }}</td><td>{{ a.check_out|hm }}</td><td>{{ a.status }}</td>
+<td>{% for f in a.flags|flags %}<div class="warn">{{ f }}</div>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">기록이 없습니다.</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}휴대폰 등록{% endblock %}{% block body %}
+<div class="card" style="max-width:420px;margin:30px auto">
+<h2>출퇴근 자동 기록용 휴대폰 등록</h2>
+<p class="muted">이 페이지는 <b>회사 Wi-Fi에 연결한 휴대폰</b>으로 열어야 합니다. 등록 코드는 인사 담당자에게 받으세요.</p>
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+<form method="post" action="/register"><p><input name="emp_no" placeholder="사번" required></p>
+<p><input name="code" placeholder="등록 코드 6자리" required autocomplete="off"></p><button>다음</button></form>
+</div>{% endblock %}

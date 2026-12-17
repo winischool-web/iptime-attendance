@@ -1,0 +1,14 @@
+[Unit]
+Description=출퇴근 자동 기록 - ipTIME 수집기
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+User=attendance
+WorkingDirectory=/opt/iptime-attendance
+ExecStart=/opt/iptime-attendance/.venv/bin/python -m app.collector
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

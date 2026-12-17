@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}출퇴근 기록{% endblock %} · {{ company }}</title>
+<style>
+body{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;margin:0;color:#1d1d1f;background:#f6f6f8}
+nav{background:#fff;border-bottom:1px solid #ddd;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav a{color:#1d1d1f;text-decoration:none}nav .sp{flex:1}
+main{max-width:1100px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border:1px solid #e3e3e6;border-radius:8px;padding:16px;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+th,td{border-bottom:1px solid #eee;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#fafafa}
+.muted{color:#777;font-size:13px}.err{color:#b00020}.warn{color:#9a5b00;font-size:13px}
+.badge{display:inline-block;padding:1px 6px;border-radius:4px;background:#eef;font-size:12px}
+input,select,button{font:inherit;padding:5px 8px}button{cursor:pointer}
+form.inline{display:inline}
+</style></head><body>
+{% if user %}<nav>
+<strong>출퇴근 기록</strong>
+<a href="/attendance">근태</a><a href="/logs">접속 로그</a><a href="/fieldwork">외근</a>
+{% if user.role in ('admin','hr') %}<a href="/admin/employees">직원·기기</a>{% endif %}
+<a href="/me">내 정보</a><span class="sp"></span><span class="muted">{{ user.name }}</span>
+<form class="inline" method="post" action="/logout"><button>로그아웃</button></form>
+</nav>{% endif %}
+<main>{% block body %}{% endblock %}</main></body></html>

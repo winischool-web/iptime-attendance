@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}직원·기기{% endblock %}{% block body %}
+<div class="card"><h2>직원 추가·수정</h2>
+<form method="post" action="/admin/employees">
+<input name="emp_no" placeholder="사번(지문기와 같게)" required> <input name="name" placeholder="이름" required>
+<input name="dept" placeholder="부서"> 근무 <input name="work_start" type="time"> ~ <input name="work_end" type="time">
+<select name="role"><option value="employee">직원</option><option value="hr">인사</option>{% if user.role=='admin' %}<option value="admin">관리자</option>{% endif %}</select>
+<button>저장</button></form>
+<p class="muted">근무 시간을 비우면 기본값을 씁니다. 같은 사번으로 저장하면 수정됩니다.</p></div>
+<div class="card"><h2>직원 목록</h2>
+<table><tr><th>사번</th><th>이름</th><th>부서</th><th>근무</th><th>기기</th><th>등록 코드</th><th></th></tr>
+{% for e in emps %}<tr>
+<td>{{ e.emp_no }}</td><td>{{ e.name }} {% if e.role!='employee' %}<span class="badge">{{ e.role }}</span>{% endif %}</td><td>{{ e.dept }}</td>
+<td>{{ e.work_start|hm }}{% if e.work_start %}~{% endif %}{{ e.work_end|hm }}</td>
+<td>{% for d in e.devices %}<div>{{ d.label }} <span class="muted">{{ d.mac }}</span>
+{% if d.active %}<form class="inline" method="post" action="/admin/devices/{{ d.id }}/deactivate"><button title="수집 중지">중지</button></form>{% else %}<span class="muted">(중지)</span>{% endif %}
+{% if d.is_random_mac %}<span class="badge">랜덤</span>{% endif %}</div>{% endfor %}</td>
+<td>{% if codes.get(e.id) %}<b>{{ codes[e.id].code }}</b> <span class="muted">~{{ codes[e.id].expires_at.strftime('%m-%d %H:%M') }}</span>
+{% else %}<form class="inline" method="post" action="/admin/employees/{{ e.id }}/code"><button>코드 발급</button></form>{% endif %}</td>
+<td><form class="inline" method="post" action="/admin/employees/{{ e.id }}/password"><input name="password" type="password" placeholder="새 비밀번호" minlength="8" size="10"><button>설정</button></form></td>
+</tr>{% endfor %}</table></div>
+<div class="card"><h2>지문기 기록 가져오기 (CSV)</h2>
+<form method="post" action="/fingerprint/upload" enctype="multipart/form-data"><input type="file" name="file" accept=".csv" required> <button>올리기</button></form>
+<p class="muted">필요한 열: 사번, 일시(2026-12-17 08:55), 구분(출근/퇴근/외출/복귀). 지문기 모델이 확인되면 자동 연동으로 바꿉니다.</p></div>
+{% endblock %}

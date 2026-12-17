@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}근태{% endblock %}{% block body %}
+<div class="card"><form method="get" class="inline"><input type="date" name="day" value="{{ day }}"><button>보기</button></form>
+<form method="get" action="/export.csv" class="inline" style="margin-left:16px">엑셀(CSV) <input type="date" name="start" value="{{ day.replace(day=1) }}"> ~ <input type="date" name="end" value="{{ day }}"><button>내려받기</button></form></div>
+<div class="card"><h2>{{ day }} 근태</h2>
+<table><tr><th>이름</th><th>부서</th><th>출근</th><th>퇴근</th><th>상태</th><th>외출·외근</th><th>참고(Wi-Fi / 지문)</th><th>정정</th></tr>
+{% for e in emps %}{% set a = days.get(e.id) %}<tr>
+<td>{{ e.name }}</td><td>{{ e.dept }}</td><td>{{ a.check_in|hm if a }}</td><td>{{ a.check_out|hm if a }}</td>
+<td>{{ a.status if a else '기록없음' }}{% if a and a.manual %} <span class="badge">수동</span>{% endif %}
+{% for f in (a.flags|flags if a else []) %}<div class="warn">{{ f }}</div>{% endfor %}</td>
+<td>{% for ev in events.get(e.id, []) %}<div>{{ ev.type }} {{ ev.started_at|hm }}~{{ ev.ended_at|hm }} <span class="muted">{{ ev.note }}</span></div>{% endfor %}</td>
+<td class="muted">{% if a %}W {{ a.wifi_check_in|hm }}~{{ a.wifi_check_out|hm }}<br>F {{ a.fp_check_in|hm }}~{{ a.fp_check_out|hm }}{% endif %}</td>
+<td><details><summary>정정</summary><form method="post" action="/attendance/{{ e.id }}/{{ day }}/correct">
+<input type="time" name="check_in" value="{{ a.check_in|hm if a }}"> ~ <input type="time" name="check_out" value="{{ a.check_out|hm if a }}">
+<select name="status">{% for s in ['정상','지각','조퇴','지각·조퇴','외근','휴가','결근','기록없음'] %}<option {% if a and a.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<input name="reason" placeholder="사유(필수)" required><button>저장</button></form>
+{% if a and a.manual %}<form method="post" action="/attendance/{{ e.id }}/{{ day }}/auto"><button>자동 판정으로 되돌리기</button></form>{% endif %}
+</details></td></tr>{% endfor %}</table></div>
+{% endblock %}

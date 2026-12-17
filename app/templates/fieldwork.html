@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}외근{% endblock %}{% block body %}
+<div class="card"><h2>외근 신청</h2>
+<form method="post" action="/fieldwork"><input type="date" name="work_date" value="{{ today }}" required>
+<input type="time" name="from_time" required> ~ <input type="time" name="to_time" required>
+<input name="place" placeholder="장소"><button>신청</button></form>
+<p class="muted">승인된 외근 시간에 사내 Wi-Fi에 없으면 외출이 아닌 외근으로 기록됩니다.</p></div>
+<div class="card"><h2>최근 30일</h2>
+<table><tr><th>날짜</th><th>직원</th><th>시간</th><th>장소</th><th>상태</th><th></th></tr>
+{% for r, e in rows %}<tr><td>{{ r.work_date }}</td><td>{{ e.name }}</td><td>{{ r.from_time.strftime('%H:%M') }}~{{ r.to_time.strftime('%H:%M') }}</td>
+<td>{{ r.place }}</td><td>{{ r.status }}</td>
+<td>{% if user.role in ('admin','hr') and r.status=='신청' %}
+<form class="inline" method="post" action="/fieldwork/{{ r.id }}/승인"><button>승인</button></form>
+<form class="inline" method="post" action="/fieldwork/{{ r.id }}/반려"><button>반려</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}
